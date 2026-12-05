@@ -1,30 +1,23 @@
-library IEEE;
-use IEEE.STD_LOGIC_1164.ALL;
-use IEEE.STD_LOGIC_ARITH.ALL;
-use IEEE.STD_LOGIC_UNSIGNED.ALL;
+library ieee;
+use ieee.std_logic_1164.all;
 
-entity register is
-    Port (
-        clk : in STD_LOGIC;
-        reset : in STD_LOGIC;
-        load : in STD_LOGIC;
-        d_in : in STD_LOGIC_VECTOR (7 downto 0);
-        q_out : out STD_LOGIC_VECTOR (7 downto 0)
-    );
-end register;
+entity data_register is
+    generic (width : positive := 16);
+    port (clk, reset, load : in std_logic;
+          d : in std_logic_vector(width-1 downto 0);
+          q : out std_logic_vector(width-1 downto 0));
+end entity;
 
-architecture Behavioral of register is
-    signal reg_data : STD_LOGIC_VECTOR (7 downto 0);
+architecture rtl of data_register is
 begin
-    process(clk, reset)
+    process(clk)
     begin
-        if reset = '1' then
-            reg_data <= (others => '0');
-        elsif rising_edge(clk) then
-            if load = '1' then
-                reg_data <= d_in;
+        if rising_edge(clk) then
+            if reset = '1' then
+                q <= (others => '0');
+            elsif load = '1' then
+                q <= d;
             end if;
         end if;
     end process;
-    q_out <= reg_data;
-end Behavioral;
+end architecture;
