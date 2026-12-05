@@ -1,32 +1,25 @@
-library IEEE;
-use IEEE.STD_LOGIC_1164.ALL;
-use IEEE.STD_LOGIC_ARITH.ALL;
-use IEEE.STD_LOGIC_UNSIGNED.ALL;
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+use work.mano_pkg.all;
 
 entity memory_unit is
-    Generic (
-        MEM_SIZE : integer := 256 -- تعداد مکان‌های حافظه
-    );
-    Port (
-        clk : in STD_LOGIC;
-        we : in STD_LOGIC; -- سیگنال نوشتن
-        address : in STD_LOGIC_VECTOR (7 downto 0); -- آدرس حافظه
-        data_in : in STD_LOGIC_VECTOR (15 downto 0); -- ورودی داده
-        data_out : out STD_LOGIC_VECTOR (15 downto 0) -- خروجی داده
-    );
-end memory_unit;
+    generic (image : memory_t := demo_image);
+    port (clk, we : in std_logic;
+          address_i : in address_t;
+          data_in : in word_t;
+          data_out : out word_t);
+end entity;
 
-architecture Behavioral of memory_unit is
-    type memory_array is array (0 to MEM_SIZE-1) of STD_LOGIC_VECTOR (15 downto 0);
-    signal RAM : memory_array := (others => (others => '0')); -- حافظه اولیه
+architecture rtl of memory_unit is
+    signal ram : memory_t := image;
 begin
+    data_out <= ram(to_integer(address_i)) when not is_x(std_logic_vector(address_i))
+                else (others => 'X');
     process(clk)
     begin
-        if rising_edge(clk) then
-            if we = '1' then
-                RAM(to_integer(unsigned(address))) <= data_in; -- نوشتن در حافظه
-            end if;
-            data_out <= RAM(to_integer(unsigned(address))); -- خواندن از حافظه
+        if rising_edge(clk) and we = '1' then
+            ram(to_integer(address_i)) <= data_in;
         end if;
     end process;
-end Behavioral;
+end architecture;

@@ -1,27 +1,19 @@
-library IEEE;
-use IEEE.STD_LOGIC_1164.ALL;
-use IEEE.STD_LOGIC_ARITH.ALL;
-use IEEE.STD_LOGIC_UNSIGNED.ALL;
+library ieee;
+use ieee.std_logic_1164.all;
+use work.mano_pkg.all;
 
+-- One multiplexer owns the RAM write-data bus.
 entity common_bus is
-    Port (
-        select_signal : in STD_LOGIC_VECTOR (2 downto 0); -- سیگنال انتخاب برای منبع داده
-        data_in1 : in STD_LOGIC_VECTOR (15 downto 0); -- داده ورودی 1
-        data_in2 : in STD_LOGIC_VECTOR (15 downto 0); -- داده ورودی 2
-        data_in3 : in STD_LOGIC_VECTOR (15 downto 0); -- داده ورودی 3
-        data_out : out STD_LOGIC_VECTOR (15 downto 0) -- داده خروجی
-    );
-end common_bus;
+    port (source : in write_source_t;
+          ac, incremented : in word_t;
+          pc : in address_t;
+          data_out : out word_t);
+end entity;
 
-architecture Behavioral of common_bus is
+architecture rtl of common_bus is
 begin
-    process(select_signal, data_in1, data_in2, data_in3)
-    begin
-        case select_signal is
-            when "000" => data_out <= data_in1; -- انتخاب ورودی 1
-            when "001" => data_out <= data_in2; -- انتخاب ورودی 2
-            when "010" => data_out <= data_in3; -- انتخاب ورودی 3
-            when others => data_out <= (others => '0'); -- مقدار پیش‌فرض
-        end case;
-    end process;
-end Behavioral;
+    with source select data_out <=
+        ac                        when from_ac,
+        x"0" & std_logic_vector(pc) when from_pc,
+        incremented               when from_increment;
+end architecture;

@@ -1,36 +1,42 @@
-library IEEE;
-use IEEE.STD_LOGIC_1164.ALL;
-use IEEE.STD_LOGIC_ARITH.ALL;
-use IEEE.STD_LOGIC_UNSIGNED.ALL;
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+use work.mano_pkg.all;
 
 entity alu is
-    Port (
-        op_code : in STD_LOGIC_VECTOR (2 downto 0); -- کد عملیات
-        operand1 : in STD_LOGIC_VECTOR (15 downto 0); -- عملوند 1
-        operand2 : in STD_LOGIC_VECTOR (15 downto 0); -- عملوند 2
-        result : out STD_LOGIC_VECTOR (15 downto 0); -- نتیجه
-        zero_flag : out STD_LOGIC -- پرچم صفر برای نتیجه صفر
-    );
-end alu;
+    port (op : in alu_op_t;
+          ac, operand : in word_t;
+          e : in std_logic;
+          input_data : in std_logic_vector(7 downto 0);
+          result : out word_t;
+          link : out std_logic);
+end entity;
 
-architecture Behavioral of alu is
+architecture rtl of alu is
 begin
-    process(op_code, operand1, operand2)
+    process(all)
+        variable sum : unsigned(16 downto 0);
     begin
-        case op_code is
-            when "000" => result <= operand1 + operand2; -- عملیات جمع
-            when "001" => result <= operand1 - operand2; -- عملیات تفریق
-            when "010" => result <= operand1 AND operand2; -- عملیات AND
-            when "011" => result <= operand1 OR operand2; -- عملیات OR
-            when "100" => result <= NOT operand1; -- عملیات NOT
-            when others => result <= (others => '0'); -- مقدار پیش‌فرض
+        result <= ac;
+        link <= e;
+        case op is
+            when hold_ac => null;
+            when bit_and => result <= ac and operand;
+            when add =>
+                sum := ('0' & unsigned(ac)) + unsigned(operand);
+                result <= std_logic_vector(sum(15 downto 0));
+                link <= sum(16);
+            when load => result <= operand;
+            when clear => result <= (others => '0');
+            when complement => result <= not ac;
+            when increment => result <= std_logic_vector(unsigned(ac) + 1);
+            when rotate_right_e =>
+                result <= e & ac(15 downto 1);
+                link <= ac(0);
+            when rotate_left_e =>
+                result <= ac(14 downto 0) & e;
+                link <= ac(15);
+            when input_byte => result <= ac(15 downto 8) & input_data;
         end case;
-
-        -- تنظیم پرچم صفر
-        if result = "0000000000000000" then
-            zero_flag <= '1';
-        else
-            zero_flag <= '0';
-        end if;
     end process;
-end Behavioral;
+end architecture;

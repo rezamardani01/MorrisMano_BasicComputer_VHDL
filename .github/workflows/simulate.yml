@@ -1,0 +1,22 @@
+name: Simulate the Basic Computer
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  simulation:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GHDL
+        run: sudo apt-get update && sudo apt-get install -y ghdl
+      - name: Run CPU regression programs
+        run: python3 simulate.py
+      - name: Verify the student example
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 simulate.py examples/add.hex --wave add.vcd | tee example.log
+          grep -F "HLT  AC=0008  E='0'  PC=004  cycles=12" example.log
+          test -s add.vcd
